@@ -1,0 +1,261 @@
+{
+  "meta": {
+    "environment": "mock-siem",
+    "scenarioName": "Incident report analysis - Containment escalation example",
+    "generatedBy": "assistant",
+    "timeRange": {
+      "start": "2026-08-12T00:00:00Z",
+      "end": "2026-08-12T23:59:59Z"
+    }
+  },
+  "actors": {
+    "internalVictim": {
+      "role": "intern",
+      "displayName": "Intern (locked-out user)",
+      "accountType": "internal_network_account"
+    },
+    "maliciousActor": {
+      "role": "threat_actor",
+      "method": "phishing/social-engineering via external website to capture internal credentials"
+    },
+    "incidentTeam": {
+      "role": "incident_management_team",
+      "members": [
+        "IT department",
+        "security/incident response team",
+        "upper management (notification)"
+      ]
+    }
+  },
+  "assumptions": {
+    "note": "This is a mock dataset for a SIEM environment. Replace placeholder fields with your CSV values if required by your assignment.",
+    "logSources": [
+      "access_logs",
+      "database_change_logs",
+      "authentication_events",
+      "account_admin_actions"
+    ]
+  },
+  "signals": [
+    {
+      "signalId": "sig-001",
+      "signalType": "authentication",
+      "description": "Intern unable to log in to internal network account",
+      "evidence": {
+        "lockedOut": true,
+        "user": "intern_account",
+        "source": "authentication_events"
+      },
+      "timestamp": "2026-08-12T09:00:00Z",
+      "severity": "medium"
+    },
+    {
+      "signalId": "sig-002",
+      "signalType": "access",
+      "description": "Account actively accessing records in customer database even though locked out",
+      "evidence": {
+        "accessedSystem": "customer_database",
+        "accessedRecords": "multiple",
+        "identity": "intern_account",
+        "source": "access_logs"
+      },
+      "timestamp": "2026-08-12T09:05:00Z",
+      "severity": "high"
+    },
+    {
+      "signalId": "sig-003",
+      "signalType": "phishing_related_activity",
+      "description": "Email received instructing user to use internal network credentials on an external website",
+      "evidence": {
+        "emailReceived": true,
+        "externalWebsiteUsed": true,
+        "source": "user_report"
+      },
+      "timestamp": "2026-08-12T08:55:00Z",
+      "severity": "high"
+    },
+    {
+      "signalId": "sig-004",
+      "signalType": "data_integrity",
+      "description": "Customer records missing or contain incorrect data, indicating deletion or manipulation",
+      "evidence": {
+        "integritySymptoms": [
+          "records_missing",
+          "records_incorrect_values"
+        ],
+        "possibleImpact": "confidentiality and integrity compromise"
+      },
+      "timestamp": "2026-08-12T09:20:00Z",
+      "severity": "critical"
+    }
+  ],
+  "incident": {
+    "incidentId": "INC-2026-08012-001",
+    "title": "Credential misuse leading to unauthorized customer database access and data tampering",
+    "status": "contained_and_recovering",
+    "threat": {
+      "summary": "A malicious actor used stolen intern credentials to access the customer database via an external login lure, aiming to expose sensitive information and manipulate or delete data.",
+      "likelyAttackerGoals": [
+        "data exfiltration (confidentiality impact)",
+        "data tampering/deletion (integrity impact)"
+      ]
+    },
+    "lifecycle": {
+      "containment": [
+        {
+          "stepId": "cont-001",
+          "when": "2026-08-12T09:30:00Z",
+          "action": "disable_intern_network_account",
+          "details": {
+            "targetAccount": "intern_account",
+            "reason": "stop further unauthorized access"
+          }
+        }
+      ],
+      "escalation": [
+        {
+          "stepId": "esc-001",
+          "when": "2026-08-12T09:35:00Z",
+          "action": "notify_upper_management",
+          "details": {
+            "scope": "confirmed suspected unauthorized access and potential data breach",
+            "nextStakeholders": [
+              "legal/compliance",
+              "incident response leadership",
+              "communications team (customer notification)"
+            ]
+          }
+        }
+      ],
+      "eradication_remediation": [
+        {
+          "stepId": "rem-001",
+          "when": "2026-08-12T10:00:00Z",
+          "action": "apply_authentication_hardening",
+          "details": {
+            "controls": [
+              "multi_factor_authentication (MFA)",
+              "limit login attempts to three tries",
+              "employee training on protecting login credentials"
+            ]
+          }
+        },
+        {
+          "stepId": "rem-002",
+          "when": "2026-08-12T10:15:00Z",
+          "action": "improve_network_protection",
+          "details": {
+            "controls": [
+              "new protective firewall configuration",
+              "invest in intrusion prevention system (IPS)"
+            ]
+          }
+        }
+      ],
+      "detection": [
+        {
+          "stepId": "det-001",
+          "when": "2026-08-12T10:30:00Z",
+          "action": "enable_monitoring",
+          "details": {
+            "controls": [
+              "firewall logging tool",
+              "intrusion detection system (IDS) to monitor inbound internet traffic"
+            ]
+          }
+        }
+      ],
+      "recovery": [
+        {
+          "stepId": "rec-001",
+          "when": "2026-08-12T11:00:00Z",
+          "action": "restore_database_from_last_full_backup",
+          "details": {
+            "backupTime": "lastNightFullBackup",
+            "postRestoreImpact": "any customer information entered/changed this morning would not be recorded on the backup"
+          }
+        }
+      ],
+      "lessons_learned": [
+        "Improve monitoring and alerting on suspicious authentication and database access patterns.",
+        "Reduce credential compromise risk with MFA and targeted training.",
+        "Strengthen controls to detect and block suspicious access before data integrity is impacted."
+      ]
+    }
+  },
+  "mockLogEvents": [
+    {
+      "eventId": "evt-1001",
+      "source": "authentication_events",
+      "timestamp": "2026-08-12T09:00:30Z",
+      "eventType": "login_failed_locked_out",
+      "identity": {
+        "account": "intern_account",
+        "role": "intern"
+      },
+      "outcome": {
+        "success": false,
+        "reason": "account_locked"
+      },
+      "attributes": {
+        "customerSignInEmail": "intern@example.com"
+      }
+    },
+    {
+      "eventId": "evt-1002",
+      "source": "access_logs",
+      "timestamp": "2026-08-12T09:05:10Z",
+      "eventType": "database_access_attempt",
+      "identity": {
+        "account": "intern_account",
+        "role": "intern"
+      },
+      "outcome": {
+        "success": true
+      },
+      "attributes": {
+        "system": "customer_database",
+        "accessPattern": "multiple_records",
+        "loginStateObserved": "locked_out_but_accessing"
+      }
+    },
+    {
+      "eventId": "evt-1003",
+      "source": "user_report",
+      "timestamp": "2026-08-12T08:55:00Z",
+      "eventType": "phishing_lure_reported",
+      "identity": {
+        "account": "intern_account",
+        "role": "intern"
+      },
+      "outcome": {
+        "success": true
+      },
+      "attributes": {
+        "externalWebsiteUsed": true,
+        "purpose": "retrieve_message"
+      }
+    },
+    {
+      "eventId": "evt-1004",
+      "source": "database_change_logs",
+      "timestamp": "2026-08-12T09:20:45Z",
+      "eventType": "data_integrity_symptom_detected",
+      "identity": {
+        "account": "intern_account",
+        "role": "intern"
+      },
+      "outcome": {
+        "success": false,
+        "reason": "integrity_compromised_or_unauthorized_changes"
+      },
+      "attributes": {
+        "symptoms": [
+          "records_missing",
+          "records_incorrect_values"
+        ],
+        "impactArea": "customer_records"
+      }
+    }
+  ]
+}
